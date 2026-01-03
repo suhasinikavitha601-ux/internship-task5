@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>University Attendance App - Demo Random Marks</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .box {
+      background: rgba(0,0,0,0.4);
+      width: 400px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    input, select, button {
+      margin: 8px;
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      background: #fff;
+      color: #333;
+      font-weight: bold;
+    }
+
+    button:hover { opacity: 0.8; }
+    .hide { display: none; }
+
+    table {
+      width: 100%;
+      margin-top: 10px;
+      background: white;
+      color: black;
+      border-collapse: collapse;
+    }
+
+    th, td { padding: 5px; border: 1px solid #ccc; font-size: 14px; }
+
+    #feedback {
+      margin-top: 10px;
+      padding: 8px;
+      background: #ffeb3b;
+      color: black;
+      border-radius: 5px;
+      display: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>University Attendance App - Demo</h2>
+
+  <!-- Login/Register -->
+  <div id="auth">
+    <input type="text" id="username" placeholder="Enter username"><br>
+    <select id="role">
+      <option value="student">Student</option>
+      <option value="instructor">Instructor</option>
+    </select><br>
+    <button onclick="login()">Login / Register</button>
+  </div>
+
+  <!-- Student Screen -->
+  <div id="studentScreen" class="hide">
+    <h3>Welcome Student: <span id="studentName"></span></h3>
+    <h4>Courses</h4>
+    <div id="studentCourses"></div>
+    <div id="feedback"></div>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Instructor Screen -->
+  <div id="instructorScreen" class="hide">
+    <h3>Welcome Instructor: <span id="instructorName"></span></h3>
+    <h4>Students</h4>
+    <div id="instructorStudents"></div>
+    <div id="feedback"></div>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+</div>
+
+<script>
+  let courses = ["Math", "Physics", "Computer Science"];
+  let students = [
+    {name: "Alice", attendance: {}},
+    {name: "Bob", attendance: {}},
+    {name: "Charlie", attendance: {}}
+  ];
+
+  let currentUser = null;
+  let role = "";
+
+  function login() {
+    const username = document.getElementById("username").value.trim();
+    role = document.getElementById("role").value;
+
+    if(!username) { alert("Enter username!"); return; }
+
+    currentUser = username;
+    document.getElementById("auth").classList.add("hide");
+
+    if(role === "student") showStudentScreen();
+    else showInstructorScreen();
+  }
+
+  function showStudentScreen() {
+    document.getElementById("studentName").innerText = currentUser;
+    const container = document.getElementById("studentCourses");
+    container.innerHTML = "";
+
+    courses.forEach(course => {
+      const btn = document.createElement("button");
+      btn.innerText = `Mark Attendance - ${course}`;
+      btn.onclick = () => markAttendance(course);
+      container.appendChild(btn);
+    });
+
+    document.getElementById("feedback").style.display = "none";
+    document.getElementById("studentScreen").classList.remove("hide");
+  }
+
+  function markAttendance(course) {
+    students.forEach(s => {
+      if(s.name === currentUser) s.attendance[course] = "Present";
+    });
+
+    const feedback = document.getElementById("feedback");
+    feedback.innerText = `✅ Attendance marked for ${course}`;
+    feedback.style.display = "block";
+    setTimeout(()=>{ feedback.style.display="none"; },2000);
+
+    if(!document.getElementById("instructorScreen").classList.contains("hide")){
+      showInstructorScreen();
+      const instFeedback = document.getElementById("feedback");
+      instFeedback.innerText = `Student ${currentUser} marked attendance for ${course}`;
+      instFeedback.style.display="block";
+      setTimeout(()=>{ instFeedback.style.display="none"; },2000);
+    }
+  }
+
+  function showInstructorScreen() {
+    document.getElementById("instructorName").innerText = currentUser;
+    const container = document.getElementById("instructorStudents");
+    container.innerHTML = "";
+
+    let table = "<table><tr><th>Student</th>";
+    courses.forEach(c => table += `<th>${c}</th>`);
+    table += "</tr>";
+
+    students.forEach(s => {
+      table += `<tr><td>${s.name}</td>`;
+      courses.forEach(c => {
+        // Random fill for demo
+        table += `<td>${Math.random() < 0.5 ? "Present" : "Absent"}</td>`;
+      });
+      table += "</tr>";
+    });
+
+    table += "</table>";
+    container.innerHTML = table;
+    document.getElementById("instructorScreen").classList.remove("hide");
+    document.getElementById("feedback").style.display="none";
+  }
+
+  function logout() {
+    currentUser = null; role="";
+    document.getElementById("studentScreen").classList.add("hide");
+    document.getElementById("instructorScreen").classList.add("hide");
+    document.getElementById("auth").classList.remove("hide");
+    document.getElementById("username").value = "";
+  }
+</script>
+
+</body>
+</html>
